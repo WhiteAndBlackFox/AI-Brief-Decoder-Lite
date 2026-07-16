@@ -7,7 +7,7 @@ EXTENSION_RUN := $(DOCKER) run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp \
 	-v $(CURDIR)/extension:/app -w /app $(EXTENSION_IMAGE)
 
 .PHONY: env up up-prod down down-full build restart migrate mock lint lint-fix test \
-	ext-build-image ext-install ext-dev ext-build ext-compile
+	ext-build-image ext-install ext-dev ext-build ext-compile ext-lint ext-lint-fix
 
 env:
 	@find . -name '.env.example' -not -path '*/node_modules/*' | while read -r example; do \
@@ -70,3 +70,11 @@ ext-build: ext-install
 
 ext-compile: ext-install
 	$(EXTENSION_RUN) npm run compile
+
+ext-lint: ext-install
+	$(EXTENSION_RUN) npm run lint
+	$(EXTENSION_RUN) npm run format:check
+
+ext-lint-fix: ext-install
+	$(EXTENSION_RUN) npm run lint:fix
+	$(EXTENSION_RUN) npm run format

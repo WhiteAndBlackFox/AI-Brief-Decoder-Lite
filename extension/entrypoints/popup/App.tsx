@@ -1,34 +1,38 @@
 import { useState } from 'react';
-import reactLogo from '@/assets/react.svg';
-import wxtLogo from '/wxt.svg';
+import { BriefForm } from '@/components/BriefForm';
+import { ErrorState } from '@/components/ErrorState';
+import { LoadingState } from '@/components/LoadingState';
+import { ResultView } from '@/components/ResultView';
+import { useDecodeBrief } from '@/hooks/use-decode-brief';
 import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0);
+  const [text, setText] = useState('');
+  const { state, submit } = useDecodeBrief();
+
+  function handleSubmit() {
+    void submit(text);
+  }
 
   return (
-    <>
-      <div>
-        <a href="https://wxt.dev" target="_blank">
-          <img src={wxtLogo} className="logo" alt="WXT logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>WXT + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the WXT and React logos to learn more
-      </p>
-    </>
+    <div className="app">
+      <header className="app__header">
+        <h1>AI Brief Decoder</h1>
+      </header>
+
+      <BriefForm
+        text={text}
+        onTextChange={setText}
+        onSubmit={handleSubmit}
+        disabled={state.kind === 'loading'}
+      />
+
+      {state.kind === 'loading' && <LoadingState />}
+      {state.kind === 'error' && (
+        <ErrorState message={state.message} code={state.code} onRetry={handleSubmit} />
+      )}
+      {state.kind === 'result' && <ResultView result={state.result} />}
+    </div>
   );
 }
 
