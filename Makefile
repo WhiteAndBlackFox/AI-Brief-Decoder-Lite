@@ -2,7 +2,12 @@ DOCKER := docker
 DOCKER_COMPOSE := $(DOCKER) compose
 BACKEND_EXEC := $(DOCKER_COMPOSE) exec backend
 
-.PHONY: env up up-prod down down-full build restart migrate mock lint lint-fix test
+EXTENSION_IMAGE := ai-brief-decoder-extension
+EXTENSION_RUN := $(DOCKER) run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp \
+	-v $(CURDIR)/extension:/app -w /app $(EXTENSION_IMAGE)
+
+.PHONY: env up up-prod down down-full build restart migrate mock lint lint-fix test \
+	ext-build-image ext-install ext-dev ext-build ext-compile
 
 env:
 	@find . -name '.env.example' -not -path '*/node_modules/*' | while read -r example; do \
@@ -49,3 +54,19 @@ lint-fix:
 
 test:
 	cd backend && uv run pytest -q
+
+ext-build-image:
+	$(DOCKER) build -t $(EXTENSION_IMAGE) -f docker/extension/Dockerfile .
+
+ext-install: ext-build-image
+	$(EXTENSION_RUN) npm install
+
+ext-dev: ext-install
+	$(DOCKER) run --rm --user "$$(id -u):$$(id -g)" -e HOME=/tmp -p 3000:3000 \
+		-v $(CURDIR)/extension:/app -w /app $(EXTENSION_IMAGE) npm run dev
+
+ext-build: ext-install
+	$(EXTENSION_RUN) npm run build
+
+ext-compile: ext-install
+	$(EXTENSION_RUN) npm run compile
