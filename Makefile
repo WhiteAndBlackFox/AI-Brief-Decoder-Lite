@@ -1,4 +1,8 @@
-.PHONY: env up up-prod down build restart logs ps sh db-sh migrate lint lint-fix test
+DOCKER := docker
+DOCKER_COMPOSE := $(DOCKER) compose
+BACKEND_EXEC := $(DOCKER_COMPOSE) exec backend
+
+.PHONY: env up up-prod down down-full build restart migrate mock lint lint-fix test
 
 env:
 	@find . -name '.env.example' -not -path '*/node_modules/*' | while read -r example; do \
@@ -12,24 +16,30 @@ env:
 	done
 
 up: env
-	docker compose up --build -d
+	$(DOCKER_COMPOSE) up --build -d
+	$(BACKEND_EXEC) alembic upgrade head
+	$(BACKEND_EXEC) python -m app.mock
 
 up-prod: env
-	BUILD_TARGET=prod docker compose up --build -d
+	BUILD_TARGET=prod $(DOCKER_COMPOSE) up --build -d
+	$(BACKEND_EXEC) alembic upgrade head
 
 down:
-	docker compose down
+	$(DOCKER_COMPOSE) down
 
 down-full:
-	docker compose down -v
+	$(DOCKER_COMPOSE) down -v
 
 build:
-	docker compose build
+	$(DOCKER_COMPOSE) build
 
 restart: down up
 
 migrate:
-	docker compose exec backend alembic upgrade head
+	$(BACKEND_EXEC) alembic upgrade head
+
+mock:
+	$(BACKEND_EXEC) python -m app.mock
 
 lint:
 	cd backend && uv run ruff check . && uv run ruff format --check .
@@ -39,5 +49,3 @@ lint-fix:
 
 test:
 	cd backend && uv run pytest -q
-
-
