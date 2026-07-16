@@ -1,5 +1,6 @@
 from app.providers.anthropic import AnthropicProvider
 from app.providers.base import LLMProvider
+from app.providers.dependency import ProviderDep, get_llm_provider
 from app.providers.factory import get_provider
 from app.providers.fake import FakeProvider
 from app.providers.openai import OpenAIProvider
@@ -11,7 +12,9 @@ __all__ = [
     "FakeProvider",
     "LLMProvider",
     "OpenAIProvider",
+    "ProviderDep",
     "ProviderError",
     "ProviderResult",
+    "get_llm_provider",
     "get_provider",
 ]
