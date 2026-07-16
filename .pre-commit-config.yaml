@@ -17,3 +17,18 @@ repos:
         pass_filenames: false
         files: ^backend/
         stages: [pre-push]
+
+      - id: extension-lint
+        name: extension eslint + prettier check
+        entry: make ext-lint
+        language: system
+        pass_filenames: false
+        files: ^extension/
+
+      - id: extension-compile
+        name: extension typecheck
+        entry: make ext-compile
+        language: system
+        pass_filenames: false
+        files: ^extension/
+        stages: [pre-push]
