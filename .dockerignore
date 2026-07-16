@@ -1,0 +1,7 @@
+.git
+tmp/
+.idea
+**/__pycache__/
+*.pyc
+backend/.venv/
+backend/.ruff_cache/
