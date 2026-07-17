@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.config import get_settings
 from app.db import Base, get_db
 from app.main import create_app
 
@@ -36,5 +37,6 @@ def app(db_session: AsyncSession) -> FastAPI:
 @pytest.fixture
 async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
+    headers = {"X-Extension-Api-Key": get_settings().extension_api_key}
+    async with AsyncClient(transport=transport, base_url="http://test", headers=headers) as ac:
         yield ac

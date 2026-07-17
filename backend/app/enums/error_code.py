@@ -6,3 +6,4 @@ class ErrorCode(StrEnum):
     invalid_json = "invalid_json"
     schema_validation_error = "schema_validation_error"
     internal_error = "internal_error"
+    unsafe_input = "unsafe_input"

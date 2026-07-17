@@ -1,6 +1,11 @@
-from app.schemas.brief_decode_result import BriefDecodeResult
-from app.schemas.decode_request import DecodeRequest
-from app.schemas.risk import Risk
-from app.schemas.run_response import RunResponse
+from app.schemas.requests import DecodeRequest, GetRunRequest, GetRunRequestDep
+from app.schemas.responses import BriefDecodeResult, Risk, RunResponse
 
-__all__ = ["BriefDecodeResult", "DecodeRequest", "Risk", "RunResponse"]
+__all__ = [
+    "BriefDecodeResult",
+    "DecodeRequest",
+    "GetRunRequest",
+    "GetRunRequestDep",
+    "Risk",
+    "RunResponse",
+]

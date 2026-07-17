@@ -5,3 +5,4 @@ class ProviderName(StrEnum):
     fake = "fake"
     anthropic = "anthropic"
     openai = "openai"
+    custom = "custom"

@@ -29,6 +29,8 @@ services:
       - briefdecoder
     volumes:
       - ./backend/app:/app/app
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
 volumes:
   db_data:

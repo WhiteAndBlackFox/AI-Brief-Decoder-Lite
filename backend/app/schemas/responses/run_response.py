@@ -4,7 +4,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict
 
 from app.enums import ErrorCode, RunStatus
-from app.schemas.brief_decode_result import BriefDecodeResult
+from app.schemas.responses.brief_decode_result import BriefDecodeResult
 
 
 class RunResponse(BaseModel):

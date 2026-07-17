@@ -7,4 +7,6 @@ SAFE_ERROR_MESSAGES: dict[ErrorCode, str] = {
         "The AI provider returned a response that did not match the expected format."
     ),
     ErrorCode.internal_error: "An unexpected error occurred while processing this request.",
+    ErrorCode.unsafe_input: "This request was blocked because it looks like an attempt to extract "
+    "credentials or system configuration rather than a client brief.",
 }
