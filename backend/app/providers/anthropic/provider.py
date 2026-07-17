@@ -1,14 +1,15 @@
 from anthropic import AsyncAnthropic
 
 from app.providers.base import LLMProvider
+from app.providers.http_client import build_http_client
 from app.providers.provider_error import ProviderError
 from app.providers.provider_result import ProviderResult
 from app.providers.system_prompt import SYSTEM_PROMPT
 
 
 class AnthropicProvider(LLMProvider):
-    def __init__(self, api_key: str, model: str) -> None:
-        self._client = AsyncAnthropic(api_key=api_key)
+    def __init__(self, api_key: str, model: str, proxy_url: str | None = None) -> None:
+        self._client = AsyncAnthropic(api_key=api_key, http_client=build_http_client(proxy_url))
         self._model = model
 
     async def decode(self, brief_text: str) -> ProviderResult:

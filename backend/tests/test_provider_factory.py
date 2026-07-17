@@ -2,7 +2,13 @@ import pytest
 
 from app.config import Settings
 from app.enums import ProviderName
-from app.providers import AnthropicProvider, FakeProvider, OpenAIProvider, get_provider
+from app.providers import (
+    AnthropicProvider,
+    CustomProvider,
+    FakeProvider,
+    OpenAIProvider,
+    get_provider,
+)
 
 
 def test_factory_returns_fake_provider_by_default():
@@ -40,4 +46,19 @@ def test_factory_raises_when_openai_key_missing():
     settings = Settings(provider=ProviderName.openai, openai_api_key=None)
 
     with pytest.raises(ValueError, match="OPENAI_API_KEY"):
+        get_provider(settings)
+
+
+def test_factory_returns_custom_provider_when_configured():
+    settings = Settings(provider=ProviderName.custom, custom_provider_base_url="http://x/decode")
+
+    provider = get_provider(settings)
+
+    assert isinstance(provider, CustomProvider)
+
+
+def test_factory_raises_when_custom_base_url_missing():
+    settings = Settings(provider=ProviderName.custom, custom_provider_base_url=None)
+
+    with pytest.raises(ValueError, match="CUSTOM_PROVIDER_BASE_URL"):
         get_provider(settings)

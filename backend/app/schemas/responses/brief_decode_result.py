@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from app.schemas.risk import Risk
+from app.schemas.responses.risk import Risk
 
 
 class BriefDecodeResult(BaseModel):

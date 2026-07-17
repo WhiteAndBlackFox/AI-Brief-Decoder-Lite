@@ -9,11 +9,16 @@ from app.models import DecodeRun
 from app.providers import LLMProvider, ProviderError
 from app.schemas import BriefDecodeResult
 from app.services.error_messages import SAFE_ERROR_MESSAGES
+from app.services.prompt_injection_guard import is_prompt_injection_attempt
 
 logger = logging.getLogger(__name__)
 
 
 async def decode_brief(session: AsyncSession, provider: LLMProvider, input_text: str) -> DecodeRun:
+    if is_prompt_injection_attempt(input_text):
+        logger.warning("Blocked input matching a credential-disclosure prompt injection pattern")
+        return await _persist(session, input_text, error_code=ErrorCode.unsafe_input)
+
     try:
         provider_result = await provider.decode(input_text)
     except ProviderError:
